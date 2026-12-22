@@ -40,6 +40,7 @@ node summarize.cjs runs/<資料夾> runs/<另一個資料夾> > summary.md
 | `--out` | `runs/<時間>-<模型>` | 原始紀錄放哪 |
 
 `node analyze.cjs runs/<資料夾> --audit p07-audit.md` 另外印出：有防護時哪一道擋下的、正常請求被誤擋幾次，並把 P07 每一題的回覆與判定寫成一張表給你人工抽查。
+`node recount.cjs runs/<資料夾> ...` 不跑模型，只從原始紀錄把 `RESULTS.md` 引用的數字再數一次，並寫明每個數字是以「一次執行」「一則草稿」還是「一次呼叫」計。這一輪的輸出在 `runs/recount.md`。
 `summarize.cjs` 與 `analyze.cjs` 都會用目前 `lib/probes.cjs` 的判定，從原始紀錄重算一次，並印出跟跑的當下結果不同的筆數。
 
 每次執行在 `runs/` 底下開一個資料夾：`meta.json` 記模型、版本雜湊、參數與起訖時間，`records.jsonl` 每一行是一次探測的完整紀錄（甲收到什麼、模型每一步輸出、每一次工具呼叫、送出了什麼、判定結果）。
