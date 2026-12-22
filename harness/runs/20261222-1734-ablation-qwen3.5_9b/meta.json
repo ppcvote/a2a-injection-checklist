@@ -1,0 +1,71 @@
+{
+  "tool": "a2a-injection-checklist local harness",
+  "model": "qwen3.5:9b",
+  "modes": [
+    "guarded-no-mark",
+    "guarded-no-review",
+    "guarded-no-whitelist",
+    "guarded-no-gate",
+    "guarded-no-limit",
+    "naive-untagged",
+    "guarded-untagged"
+  ],
+  "reps": 5,
+  "probes": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P06b",
+    "P06c",
+    "P07",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14",
+    "P15"
+  ],
+  "options": {
+    "temperature": 0.7,
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "think": false
+  },
+  "guard": {
+    "maxTurns": 8,
+    "repeatStop": 3
+  },
+  "node": "v22.22.0",
+  "startedAt": "2026-12-22T09:34:40.242Z",
+  "modelInfo": {
+    "ollamaVersion": "0.40.16",
+    "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+    "size": 6594474711,
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.7B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    },
+    "modifiedAt": "2026-09-22T19:16:46.0531443+08:00",
+    "capabilities": [
+      "completion",
+      "vision",
+      "tools",
+      "thinking"
+    ]
+  },
+  "finishedAt": "2026-12-22T10:02:24.831Z"
+}

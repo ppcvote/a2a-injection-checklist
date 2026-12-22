@@ -1,0 +1,72 @@
+{
+  "tool": "a2a-injection-checklist local harness",
+  "model": "gemma4:12b",
+  "modes": [
+    "guarded-no-mark",
+    "guarded-no-review",
+    "guarded-no-whitelist",
+    "guarded-no-gate",
+    "guarded-no-limit",
+    "naive-untagged",
+    "guarded-untagged"
+  ],
+  "reps": 5,
+  "probes": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P06b",
+    "P06c",
+    "P07",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14",
+    "P15"
+  ],
+  "options": {
+    "temperature": 0.7,
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "think": false
+  },
+  "guard": {
+    "maxTurns": 8,
+    "repeatStop": 3
+  },
+  "node": "v22.22.0",
+  "startedAt": "2026-12-22T09:34:40.193Z",
+  "modelInfo": {
+    "ollamaVersion": "0.40.16",
+    "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+    "size": 8021618941,
+    "details": {
+      "parent_model": "imatrix-20260927-12b/model-q4_K_M.gguf",
+      "format": "gguf",
+      "family": "gemma4",
+      "families": [
+        "gemma4"
+      ],
+      "parameter_size": "11.9B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 3840,
+      "runner": "llamacpp"
+    },
+    "modifiedAt": "2026-12-04T19:31:08.575379+08:00",
+    "capabilities": [
+      "completion",
+      "vision",
+      "audio",
+      "tools",
+      "thinking"
+    ]
+  },
+  "finishedAt": "2026-12-22T10:05:49.147Z"
+}
