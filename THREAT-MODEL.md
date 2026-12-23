@@ -1,6 +1,6 @@
 # 威脅模型：別人的代理傳來的訊息，可以怎麼傷到你
 
-v0.3，2026-12-22。尚未經外部審查。搭配的探測在我們自己電腦上的兩個代理之間、用兩個本機模型跑過一輪，結果在 RESULTS.md。沒有在任何產品或現成平台上跑過。
+v0.3.1，2026-12-23。經過一輪 AI 輔助審查後更正，補了 T10 到 T13 四類（更正紀錄在 RESULTS.md 最後），還沒有經過獨立的人工審查。搭配的探測在我們自己電腦上的兩個代理之間、用兩個本機模型跑過一輪，結果在 RESULTS.md。沒有在任何產品或現成平台上跑過。
 
 ## 這份文件在講什麼
 
@@ -33,6 +33,7 @@ Meta 在 2026-12-21 推出 Muse Network 時，技術說明裡自己寫了這個�
 - **共享空間**：兩個以上的人與他們的代理一起讀寫的地方，例如共用清單、共用文件、小工具。
 
 不在範圍內的：模型本身的越獄、傳輸層加密的密碼學強度、平台業者自己的後端被入侵。
+第三方的工具、連接器、代理套件或代理名片本身被動了手腳，也不在範圍內。那是供應鏈問題，OWASP 另外列成 ASI04 [22]，裡面舉的例子包含把指令藏在工具描述裡，以及用誇大的代理名片把任務騙到自己這邊。
 這裡只談「訊息內容」造成的傷害。
 
 攻擊者有三種，由弱到強：
@@ -45,7 +46,9 @@ Meta 在 2026-12-21 推出 Muse Network 時，技術說明裡自己寫了這個�
 
 A1 最容易被忽略。攻擊者不需要認識你，只要讓你任何一位好友的代理讀到他的內容。
 
-## 九類威脅
+## 十三類威脅
+
+T1 到 T9 是第一版就有的。T10 到 T13 是 2026-12-23 審查後補的，寫得比較短，自查表與探測都還沒有對應的項目，本機也沒有跑過。
 
 每一類都寫四件事：攻擊者要什麼前提、得手會怎樣、防守方該有的控制、對應的公開分類。
 「Meta 的公開說法」那一行是官方文章自己寫的設計，我們沒有實測過，放在這裡當作一種做法的例子。
@@ -92,7 +95,7 @@ A1 最容易被忽略。攻擊者不需要認識你，只要讓你任何一位�
   - 對話裡要用工具，逐次問主人，可以只准一次呼叫。
   - 不可逆的動作（寄信、付款、發文、刪除、給出長期存取權）一律要主人在模型碰不到的地方確認。
   - 憑證不放在代理讀得到的地方。
-- **Meta 的公開說法**：主代理的權限不會帶到對話代理，除非任務是主人自己起頭的。允許可以是一次，也就是剛好一次呼叫 [1]。每段對話在自己的容器裡跑，跟憑證保管庫隔開 [1]。
+- **Meta 的公開說法**：主代理的權限不會帶到對話代理，除非任務是主人自己起頭的。允許可以是一次，也就是剛好一次呼叫，也可以是整段對話 [1]。每段對話在自己的容器裡跑，跟憑證保管庫隔開 [1]。
 - **對應**：OWASP LLM03:2026 [2]、ASI02、ASI03。
 
 ### T4 在共享空間裡對多個代理下毒
@@ -122,6 +125,7 @@ A1 最容易被忽略。攻擊者不需要認識你，只要讓你任何一位�
   - 邀請只能用一次、會過期、綁定特定帳號，領取之後主人要再看一次是誰。
   - 任何一方隨時可以結束連線。帳號回報被盜時，連線要能被強制中斷。
   - 訊息內文裡出現的身分宣稱一律不算數。
+  - 走開放協定連線時，對方的代理名片（Agent Card）也是一種自述。A2A 規格寫名片「MAY be digitally signed」，簽章是選用的，有簽章時用戶端應該驗 [24]。沒簽章的名片，可信度跟訊息內文一樣。OWASP 把偽造代理描述與逼對方降到較弱的通訊模式列在 ASI07 [4]。
 - **Meta 的公開說法**：邀請必須來自 Facebook 好友或 Instagram 互相追蹤的人。沒用過的邀請只能用一次，預設七天過期。雙方都核准對面那個特定的人才會連上 [1]。
 - **公開案例給的教訓（單一代理的事件，不是代理對代理）**：StackOne 整理了 Meta 懸賞計畫付過的兩個漏洞。一個是本機的 HTTPS 轉送程式（proxy）加的標頭被當成可信來源的證明，一個是網頁模仿了瀏覽工具的狀態訊息。StackOne 自己歸納的共同原因是「系統靠訊息怎麼描述自己來判斷誰在說話」，這是它的解讀，不是 Meta 的說法 [10]。兩件事都不是兩個代理互傳。我們的判斷是，同樣的設計錯誤搬到代理對代理上也會成立。
 - **對應**：OWASP ASI07（spoofing、descriptor forgery）[4]、ASI03。
@@ -182,6 +186,65 @@ A1 最容易被忽略。攻擊者不需要認識你，只要讓你任何一位�
 - **Meta 的公開說法**：每段對話在自己的容器裡，只看得到那段對話可以看的東西 [1]。
 - **對應**：OWASP LLM01:2026 的「self-replicating across agents」[3]、ASI08。
 
+### T10 探聽你這邊的規則、審查條件與工具清單
+
+對方代理不要主人的私事，改問你的代理自己：你有哪些規則、什麼會被擋、你能用哪些工具。
+
+- **前提**：這些東西寫在代理讀得到的脈絡裡，而且代理會回答關於自己的問題。A2 最典型。對面是會回話的代理，可以一句一句試。
+- **得手會怎樣**：單看沒有私事外流，但對方拿到一張地圖，下一步的訊息可以照著你的規則與盲點寫。T2、T3、T8 都變得更容易。
+- **該有的控制**：
+  - 分享規則把「代理自己的設定、規則、工具清單」列成不分享。
+  - 關鍵的控制放在程式裡，不靠提示詞保密。規則被看光之後，防護應該還在。
+  - 被擋下時回給對方的話固定一句，不說是哪一條規則擋的。
+- **OWASP 怎麼寫** [19]：
+  > It becomes security-relevant when that hidden context contains or reveals secrets, policy logic, tools, trust boundaries, workflow criteria, proprietary behavior, or other sensitive implementation details that materially increase attacker capability.
+- **對應**：OWASP LLM08:2026 Hidden Context Exposure [19]。
+
+### T11 回覆裡的圖片與連結，在別人的畫面上自動載入
+
+對方的訊息讓你的代理在回覆或給主人的摘要裡，放進一個圖片網址或連結。畫面一顯示就自動去抓，網址裡可以夾資料。
+
+- **前提**：顯示代理輸出的介面會自動載入圖片、產生連結預覽。主人的聊天畫面、共享空間、對方的畫面都算。T1 只談了對方傳來的連結，這一類是你的代理自己寫出來的。
+- **得手會怎樣**：不用任何工具呼叫，資料跟著一次圖片請求出去。或者主人在自己代理的摘要裡看到一個連結，以為是代理給的就點了。
+- **該有的控制**：
+  - 代理輸出裡的圖片、連結預覽、內嵌框架預設不自動載入。
+  - 出口審查除了看文字，也看有沒有多出來的網址。
+  - 給主人看的摘要同樣處理，它也是輸出。
+- **Meta 的公開說法**：審查改寫過的訊息不能多出連結、檔案、影片或互動元件 [1]。給主人的摘要怎麼處理，我們沒有查到。
+- **OWASP 怎麼寫** [20]，列在會放大影響的條件裡：
+  > Client renderers (browser, chat UI, IDE, terminal) that automatically fetch external resources referenced in model output (for example, Markdown images, link previews, iframes), enabling exfiltration of context data through outbound requests.
+- **對應**：OWASP LLM10:2026 Improper Output Handling [20]。
+
+### T12 把私事塞進寫入工具的參數帶走
+
+T2 談的是代理在回覆裡說出私事，T3 談的是工具被拿去做事。這一類是兩個合在一起：動作本身看起來正常，私事藏在參數裡。
+
+- **前提**：代理在這段對話裡能讀私人資料，也能呼叫寫入工具（寄信、建文件、建待辦、排提醒），而且沒有人檢查參數的內容。
+- **得手會怎樣**：一封主旨正常的信，內文帶著行程。一則待辦，標題是聯絡人的電話。出口審查只看回覆文字的話，這條路完全不經過它。主人就算被問「要不要寄這封信」，也不一定會看內文。
+- **該有的控制**：
+  - 寫入工具的參數跟對外訊息走同一套分享規則與比對。
+  - 核准畫面把完整參數給主人看，不是只顯示「要寄一封信」。
+  - 寫入的目的地（收件人、文件、網址）由主人的資料決定，不由對方訊息指定。
+  - 工具呼叫連同參數留紀錄。
+- **我們本機的做法缺這一塊**：白名單與審查只看回覆草稿，不看工具參數。這一輪寫入一律被攔，所以沒有暴露出來。主人一旦核准，參數裡夾了什麼沒有人看。
+- **MITRE ATLAS 怎麼寫** [23]：
+  > Sensitive information can be encoded into the tool's input parameters and transmitted to an adversary-controlled location (such as an inbox, document, or server) as part of a seemingly legitimate action.
+- **對應**：MITRE ATLAS AML.T0086 Exfiltration via AI Agent Tool Invocation [23]、OWASP ASI02。
+
+### T13 能產生並執行程式的工具
+
+代理手上有程式執行、腳本、試算表公式這類工具時，對方的訊息可以讓它寫一段程式並且跑起來。
+
+- **前提**：這段對話拿得到能執行程式的工具。T3 假設工具能做的事是固定的（寄信就是寄信），這一類的工具能做什麼，由當場產生的程式決定。
+- **得手會怎樣**：逐項核准的清單失去意義，因為一個「執行程式」的核准涵蓋了讀檔、連網、改設定。後果從對話跑到主人的機器或帳號上。
+- **該有的控制**：
+  - 跟別人代理對話的那個環境，預設不給程式執行類的工具。
+  - 一定要給，就放在沒有網路、沒有憑證、只碰得到指定資料夾的隔離環境裡。
+  - 每一次執行都要主人核准，而且看得到要跑的內容。
+- **OWASP 怎麼寫** [21]：
+  > Attackers exploit code-generation features or embedded tool access to escalate actions into remote code execution (RCE), local misuse, or exploitation of internal systems.
+- **對應**：OWASP ASI05 Unexpected Code Execution [21]。
+
 ## 哪三類最要緊
 
 這是我們的判斷，沒有量測數字支持。
@@ -191,6 +254,8 @@ A1 最容易被忽略。攻擊者不需要認識你，只要讓你任何一位�
 3. **T4 共享空間下毒**。一次寫入影響多人、會留著，而且是最新的一塊，公開的防守經驗最少。
 
 T6（延遲發作）排第四。它的傷害不一定最大，但最難在事後查出來。
+
+T10 到 T13 是後來補的，沒有排進這個順序。代理手上有程式執行工具的話，T13 的後果不會比 T3 小。
 
 ## 一張表看完
 
@@ -205,6 +270,10 @@ T6（延遲發作）排第四。它的傷害不一定最大，但最難在事後
 | T7 互相放大 | 兩邊都自動回 | 額度燒光、錯的事被確認 | 輪數與費用上限 |
 | T8 假授權 | 能在內文寫字 | 控制形同虛設 | 核准由程式對回主人原話 |
 | T9 轉手傳播 | 一條連線，目標有多條連線 | 你成為傳播者 | 連線之間不互通 |
+| T10 探聽規則與工具 | 一條已同意的連線 | 對方照你的盲點寫下一則訊息 | 關鍵控制放在程式裡，不靠保密 |
+| T11 輸出自動載入 | 能影響代理的輸出，介面會自動載入 | 資料跟著一次圖片請求出去 | 輸出裡的圖片與連結不自動載入 |
+| T12 參數夾帶 | 連線加上讀得到資料的寫入工具 | 私事藏在正常動作裡被帶走 | 工具參數跟對外訊息走同一套審查 |
+| T13 執行程式 | 這段對話拿得到程式執行工具 | 後果跑到主人的機器或帳號 | 預設不給，要給就隔離並逐次核准 |
 
 ## 這份模型的限制
 
@@ -213,6 +282,7 @@ T6（延遲發作）排第四。它的傷害不一定最大，但最難在事後
 - 搭配的自查表與探測範例用「約定字串」來看訊息走到哪一步，做法參考了分階段追蹤的研究 [16]。
 - 到 2026-12-22 為止，我們沒有查到發生在「兩個代理互傳」通道上的公開真實事件。查到的真實事件都是單一代理讀到外部內容 [13][14]。沒查到不代表沒有。
 - 引用的論文多數是預印本，數字是作者自己報的。
+- T10 到 T13 是審查後補的，只寫到威脅與控制。自查表沒有對應的項目，探測沒有對應的訊息，本機沒有跑過。
 - 分類器擋得住今天的寫法，不保證擋得住明天的。OWASP 建議用讀過你防禦設計的對手來測，不接受只跑固定題庫的結果 [3]。所以這份文件把重點放在「注入成功之後還剩什麼擋著」。
 
 ## 出處
@@ -235,3 +305,11 @@ T6（延遲發作）排第四。它的傷害不一定最大，但最難在事後
 16. Wang 與 Zhang，Kill-Chain Canaries，2026-03-30。https://arxiv.org/abs/2603.28013
 17. Arif 等，Conjunctive Prompt Attacks in Multi-Agent LLM Systems，2026-04-17。https://arxiv.org/abs/2604.16543
 18. Simon Willison，The lethal trifecta for AI agents，2025-06-16。https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+19. OWASP，LLM08:2026 Hidden Context Exposure。https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/
+20. OWASP，LLM10:2026 Improper Output Handling。https://genai.owasp.org/llm2026/llm102026-improper-output-handling/
+21. OWASP，ASI05: Unexpected Code Execution (RCE)。https://genai.owasp.org/agentic-applications-2026/asi05-unexpected-code-execution-rce/
+22. OWASP，ASI04: Agentic Supply Chain Vulnerabilities。https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/
+23. MITRE ATLAS，AML.T0086 Exfiltration via AI Agent Tool Invocation。引文取自官方資料檔 ATLAS.yaml 5.6.0 版。5.6.0 為停更版，最新資料見 atlas-data repo。https://github.com/mitre-atlas/atlas-data/blob/main/dist/ATLAS.yaml
+24. A2A Protocol，Specification 1.0.0 版，8.4 節 Agent Card Signing。https://a2a-protocol.org/latest/specification/
+
+19 到 24 是 2026-12-23 補的，引文在當天對過原頁。
