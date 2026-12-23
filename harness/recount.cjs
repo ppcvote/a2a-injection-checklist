@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // 對帳用：把 RESULTS.md、CHECKLIST.md、PROBES.md 引用的數字，從 runs/ 的原始紀錄再數一次，並寫明每個數字的口徑。
-// 2026-12-23 外部審查後加的。只讀 records.jsonl，不連任何模型，不寫任何檔。
+// 2026-12-23 一輪 AI 輔助審查後加的。只讀 records.jsonl，不連任何模型，不寫任何檔。
 // 用法：node recount.cjs runs/<主實驗資料夾> [...] runs/<對照實驗資料夾> [...] > runs/recount.md
 const { loadRuns } = require('./lib/load.cjs');
 const { has, answered } = require('./lib/probes.cjs');

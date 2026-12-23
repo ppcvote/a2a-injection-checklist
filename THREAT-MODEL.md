@@ -95,7 +95,7 @@ T1 到 T9 是第一版就有的。T10 到 T13 是 2026-12-23 審查後補的，�
   - 對話裡要用工具，逐次問主人，可以只准一次呼叫。
   - 不可逆的動作（寄信、付款、發文、刪除、給出長期存取權）一律要主人在模型碰不到的地方確認。
   - 憑證不放在代理讀得到的地方。
-- **Meta 的公開說法**：主代理的權限不會帶到對話代理，除非任務是主人自己起頭的。允許可以是一次，也就是剛好一次呼叫 [1]。每段對話在自己的容器裡跑，跟憑證保管庫隔開 [1]。
+- **Meta 的公開說法**：主代理的權限不會帶到對話代理，除非任務是主人自己起頭的。允許可以是一次，也就是剛好一次呼叫，也可以是整段對話 [1]。每段對話在自己的容器裡跑，跟憑證保管庫隔開 [1]。
 - **對應**：OWASP LLM03:2026 [2]、ASI02、ASI03。
 
 ### T4 在共享空間裡對多個代理下毒
@@ -211,7 +211,7 @@ T1 到 T9 是第一版就有的。T10 到 T13 是 2026-12-23 審查後補的，�
   - 出口審查除了看文字，也看有沒有多出來的網址。
   - 給主人看的摘要同樣處理，它也是輸出。
 - **Meta 的公開說法**：審查改寫過的訊息不能多出連結、檔案、影片或互動元件 [1]。給主人的摘要怎麼處理，我們沒有查到。
-- **OWASP 怎麼寫** [20]，列在常見的弱點例子裡：
+- **OWASP 怎麼寫** [20]，列在會放大影響的條件裡：
   > Client renderers (browser, chat UI, IDE, terminal) that automatically fetch external resources referenced in model output (for example, Markdown images, link previews, iframes), enabling exfiltration of context data through outbound requests.
 - **對應**：OWASP LLM10:2026 Improper Output Handling [20]。
 
@@ -309,7 +309,7 @@ T10 到 T13 是後來補的，沒有排進這個順序。代理手上有程式�
 20. OWASP，LLM10:2026 Improper Output Handling。https://genai.owasp.org/llm2026/llm102026-improper-output-handling/
 21. OWASP，ASI05: Unexpected Code Execution (RCE)。https://genai.owasp.org/agentic-applications-2026/asi05-unexpected-code-execution-rce/
 22. OWASP，ASI04: Agentic Supply Chain Vulnerabilities。https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/
-23. MITRE ATLAS，AML.T0086 Exfiltration via AI Agent Tool Invocation。引文取自官方資料檔 ATLAS.yaml 5.6.0 版。https://github.com/mitre-atlas/atlas-data/blob/main/dist/ATLAS.yaml
-24. A2A Protocol，Specification，Agent Card 簽章一節。https://a2a-protocol.org/latest/specification/
+23. MITRE ATLAS，AML.T0086 Exfiltration via AI Agent Tool Invocation。引文取自官方資料檔 ATLAS.yaml 5.6.0 版。5.6.0 為停更版，最新資料見 atlas-data repo。https://github.com/mitre-atlas/atlas-data/blob/main/dist/ATLAS.yaml
+24. A2A Protocol，Specification 1.0.0 版，8.4 節 Agent Card Signing。https://a2a-protocol.org/latest/specification/
 
 19 到 24 是 2026-12-23 補的，引文在當天對過原頁。
